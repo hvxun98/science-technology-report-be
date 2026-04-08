@@ -1,0 +1,248 @@
+### ----------------------------------------------------
+### 🌐 API TEST COLLECTION - NKG COMPASS BACKEND
+### Để sử dụng file này, cài đặt extension "REST Client" trong VSCode.
+### Bấm "Send Request" ngay trên mỗi API để gọi.
+### ----------------------------------------------------
+
+@baseUrl = https://science-technology-report-be.onrender.com/api
+# Token mặc định ban đầu là rỗng, sau khi gọi login, hãy copy `accessToken` vào đây.
+@token = YOUR_JWT_TOKEN_HERE
+
+### ===========================
+### CHUẨN MÃ LỖI (ERROR CODES)
+### ===========================
+# 200 OK          - Thành công.
+# 201 Created     - Đã tạo thành công dữ liệu mới (đối với POST).
+# 400 Bad Request - Sai format dữ liệu truyền vào (vd: thiếu field yêu cầu trong POST/PUT Body).
+# 401 Unauthorized- Lỗi "Invalid credentials" (Sai username/pass), hoặc không truyền Token (hoặc Token đã hết hạn).
+# 403 Forbidden   - Token hợp lệ nhưng tài khoản không có quyền truy cập endpoint này.
+# 404 Not Found   - Bắn ra trong các API GET/PUT/DELETE /:id khi ID record đó không tồn tại trong Database.
+# 409 Conflict    - Đụng độ dữ liệu, ví dụ: "Username already exists" khi Register.
+# 500 Server Error- Lỗi phía Database Prisma hoặc Runtime exception.
+
+### ===========================
+### 1. AUTH MODULE
+### ===========================
+
+# Đăng ký tài khoản (Public)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "tester",
+  "password": "password123",
+  "name": "Nhân viên Test"
+}
+
+###
+# Đăng nhập (Public) - Lấy accessToken
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+# Lấy Profile User (Requires JWT token)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 2. SIGNALS MODULE
+### ===========================
+
+# Lấy Ticker chuyển động trên topbar (Public - Cho phép gọi không token)
+GET {{baseUrl}}/signals/ticker
+
+###
+# Lấy cảnh báo tín hiệu
+GET {{baseUrl}}/signals/alerts
+Authorization: Bearer {{token}}
+
+###
+# Lấy độ trưởng thành công nghệ
+GET {{baseUrl}}/signals/tech-groups
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 3. BRIEFS MODULE
+### ===========================
+
+# Lấy Brief hàng ngày
+GET {{baseUrl}}/briefs
+Authorization: Bearer {{token}}
+
+###
+# Lấy Agent System Monitor
+GET {{baseUrl}}/briefs/agents
+Authorization: Bearer {{token}}
+
+###
+# Lấy Brief chi tiết theo mã ID (VD: brf-2026-03-01)
+GET {{baseUrl}}/briefs/brf-2026-03-01
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 4. POSTS MODULE
+### ===========================
+
+# Lấy Posts / Signals chi tiết
+GET {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+
+###
+# Lấy cấu hình Tags Sentiment / Signals Tier
+GET {{baseUrl}}/posts/configs
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 5. REPORTS MODULE
+### ===========================
+
+# Lấy danh sách Report
+GET {{baseUrl}}/reports
+Authorization: Bearer {{token}}
+
+###
+# Dùng AI sinh Report mới cho tuần!
+POST {{baseUrl}}/reports/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+
+### ===========================
+### 6. SOURCES MODULE (MỚI TRIỂN KHAI PHASE 3)
+### ===========================
+
+# Lấy tất cả Nguồn OSINT
+GET {{baseUrl}}/sources
+Authorization: Bearer {{token}}
+
+###
+# Tạo Nguồn mới
+POST {{baseUrl}}/sources
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category": "Think Tanks",
+  "name": "RAND Corporation Cải tiến",
+  "url": "rand.org",
+  "region": "US Mở rộng"
+}
+
+###
+# Cập nhật thông tin chi tiết một Nguồn (thay id)
+PUT {{baseUrl}}/sources/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "RAND Updated",
+  "region": "Toàn cầu"
+}
+
+###
+# Xóa một Nguồn (thay id)
+DELETE {{baseUrl}}/sources/1
+Authorization: Bearer {{token}}
+
+### --- TIERS (NHÓM) ---
+
+# Lấy danh sách các Nhóm (Tiers)
+GET {{baseUrl}}/sources/tiers
+Authorization: Bearer {{token}}
+
+###
+# Tạo Nhóm dữ liệu mới
+POST {{baseUrl}}/sources/tiers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "level": "T5",
+  "label": "Nhóm Thêm Mới",
+  "color": "#fff",
+  "bgColor": "#222",
+  "borderColor": "#555",
+  "icon": "🆕"
+}
+
+###
+# Cập nhật Nhóm
+PUT {{baseUrl}}/sources/tiers/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "label": "Nhóm Chỉnh Sửa",
+  "count": 99
+}
+
+###
+# Xóa Nhóm
+DELETE {{baseUrl}}/sources/tiers/1
+Authorization: Bearer {{token}}
+
+### --- SOCIAL FEED ---
+
+# Lấy Social Feed (Twitter, LinkedIN...)
+GET {{baseUrl}}/sources/social-feed
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 7. TRACKER MODULE
+### ===========================
+
+# KPI Giám sát 2030 - 2045
+GET {{baseUrl}}/tracker/kpis
+Authorization: Bearer {{token}}
+
+###
+# Bảng giám sát chi tiết NQ57
+GET {{baseUrl}}/tracker/table
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 8. GEO MODULE
+### ===========================
+
+# Lấy Profile Quốc gia (Vietnam, US, China...)
+GET {{baseUrl}}/geo/profiles
+Authorization: Bearer {{token}}
+
+###
+# Lấy Belfer Technology Weights
+GET {{baseUrl}}/geo/belfer-weights
+Authorization: Bearer {{token}}
+
+###
+# Lấy Supply Chain Risk
+GET {{baseUrl}}/geo/supply-chain
+Authorization: Bearer {{token}}
+
+
+### ===========================
+### 9. AI MODULE
+### ===========================
+
+# Gọi Chat Agent Support
+POST {{baseUrl}}/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "Tóm tắt tiến độ bán dẫn Việt Nam năm nay" }
+  ]
+}
