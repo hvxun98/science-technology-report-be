@@ -1,40 +1,51 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { WEEKLY_REPORTS } from './reports.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class ReportsService {
-  getAll() { return WEEKLY_REPORTS; }
+  constructor(private prisma: PrismaService) {}
 
-  getById(id: string) {
-    const report = WEEKLY_REPORTS.find((r) => r.id === id);
+  async getAll() {
+    return this.prisma.weeklyReport.findMany({ orderBy: { createdAt: 'desc' } });
+  }
+
+  async getById(id: string) {
+    const report = await this.prisma.weeklyReport.findUnique({ where: { id } });
     if (!report) throw new NotFoundException('Report not found');
     return report;
   }
 
-  generate() {
+  async generate() {
     const now = new Date();
     const weekNum = Math.ceil((now.getDate()) / 7) + 12;
-    const newReport = {
-      id: `rpt-w${weekNum}-${now.getFullYear()}`,
-      week: weekNum, year: now.getFullYear(),
-      title: `Tổng kết xu hướng KH&CN — Tuần ${weekNum}/${now.getFullYear()}`,
-      dateRange: `${now.toLocaleDateString('vi-VN')}`,
-      createdAt: now.toISOString(),
-      status: 'draft',
-      summary: '⚡ AI đang tổng hợp dữ liệu từ 47 nguồn...',
-      sections: [
-        { title: '1. Tổng quan xu hướng tuần', content: 'Đang phân tích...' },
-        { title: '2. Phân tích chiến lược', content: 'Đang tổng hợp...' },
-      ],
-    };
-    WEEKLY_REPORTS.push(newReport);
+    const newReport = await this.prisma.weeklyReport.create({
+      data: {
+        id: `rpt-w${weekNum}-${now.getFullYear()}-${Math.floor(Math.random()*1000)}`,
+        week: weekNum,
+        year: now.getFullYear(),
+        title: `Tổng kết xu hướng KH&CN — Tuần ${weekNum}/${now.getFullYear()}`,
+        dateRange: `${now.toLocaleDateString('vi-VN')}`,
+        status: 'draft',
+        summary: '⚡ AI đang tổng hợp dữ liệu từ 47 nguồn...',
+        sections: [
+          { title: '1. Tổng quan xu hướng tuần', content: 'Đang phân tích...' },
+          { title: '2. Phân tích chiến lược', content: 'Đang tổng hợp...' },
+        ],
+      },
+    });
     return newReport;
   }
 
-  update(id: string, updates: Partial<typeof WEEKLY_REPORTS[0]>) {
-    const report = WEEKLY_REPORTS.find((r) => r.id === id);
-    if (!report) throw new NotFoundException('Report not found');
-    Object.assign(report, updates);
-    return report;
+  async update(id: string, updates: any) {
+    try {
+      const report = await this.prisma.weeklyReport.update({
+        where: { id },
+        data: updates,
+      });
+      return report;
+    } catch (e) {
+      throw new NotFoundException('Report not found');
+    }
   }
 }
+

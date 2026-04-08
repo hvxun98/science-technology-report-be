@@ -1,12 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { osintSources, signalTiers, socialFeed } from './sources.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SourcesService {
-  getAll(category?: string) {
-    if (category) return osintSources.filter((s) => s.category === category);
-    return osintSources;
+  constructor(private prisma: PrismaService) {}
+
+  async getAll(category?: string) {
+    if (category) {
+      return this.prisma.osintSource.findMany({ where: { category } });
+    }
+    return this.prisma.osintSource.findMany();
   }
-  getTiers() { return signalTiers; }
-  getSocialFeed() { return socialFeed; }
+
+  async getTiers() {
+    return this.prisma.signalTier.findMany();
+  }
+
+  async getSocialFeed() {
+    return this.prisma.socialFeedItem.findMany();
+  }
 }
+

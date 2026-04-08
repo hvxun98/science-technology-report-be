@@ -1,34 +1,34 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { USERS, User } from './auth.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private jwtService: JwtService) {}
+  constructor(private jwtService: JwtService, private prisma: PrismaService) {}
 
   async register(username: string, password: string, name: string) {
-    const exists = USERS.find((u) => u.username === username);
+    const exists = await this.prisma.user.findUnique({ where: { username } });
     if (exists) {
       throw new ConflictException('Username already exists');
     }
 
     const hashed = await bcrypt.hash(password, 10);
-    const newUser: User = {
-      id: USERS.length + 1,
-      username,
-      password: hashed,
-      name,
-      role: 'analyst',
-    };
-    USERS.push(newUser);
+    const newUser = await this.prisma.user.create({
+      data: {
+        username,
+        password: hashed,
+        name,
+        role: 'analyst',
+      },
+    });
 
     const { password: _, ...result } = newUser;
     return result;
   }
 
   async login(username: string, password: string) {
-    const user = USERS.find((u) => u.username === username);
+    const user = await this.prisma.user.findUnique({ where: { username } });
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -46,7 +46,7 @@ export class AuthService {
   }
 
   async getProfile(userId: number) {
-    const user = USERS.find((u) => u.id === userId);
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
@@ -54,3 +54,4 @@ export class AuthService {
     return result;
   }
 }
+

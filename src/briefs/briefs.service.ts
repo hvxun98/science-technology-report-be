@@ -1,15 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { dailyBriefs, aiAgentActivity } from './briefs.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class BriefsService {
-  getAll() { return dailyBriefs; }
+  constructor(private prisma: PrismaService) {}
 
-  getById(id: string) {
-    const brief = dailyBriefs.find((b) => b.id === id);
+  async getAll() {
+    return this.prisma.dailyBrief.findMany();
+  }
+
+  async getById(id: string) {
+    const brief = await this.prisma.dailyBrief.findUnique({ where: { id } });
     if (!brief) throw new NotFoundException('Brief not found');
     return brief;
   }
 
-  getAgents() { return aiAgentActivity; }
+  async getAgents() {
+    return this.prisma.aiAgentActivity.findMany();
+  }
 }
+

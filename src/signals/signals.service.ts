@@ -1,14 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import { techGroups, signalAlerts, tickerMessages } from './signals.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SignalsService {
-  getTechGroups() { return techGroups; }
+  constructor(private prisma: PrismaService) {}
 
-  getAlerts(severity?: string) {
-    if (severity) return signalAlerts.filter((a) => a.severity === severity);
-    return signalAlerts;
+  async getTechGroups() {
+    return this.prisma.techGroup.findMany();
   }
 
-  getTicker() { return tickerMessages; }
+  async getAlerts(severity?: string) {
+    if (severity) {
+      return this.prisma.signalAlert.findMany({ where: { severity } });
+    }
+    return this.prisma.signalAlert.findMany();
+  }
+
+  async getTicker() {
+    const messages = await this.prisma.tickerMessage.findMany({
+      orderBy: { order: 'asc' },
+    });
+    return messages.map((m) => m.message);
+  }
 }
+

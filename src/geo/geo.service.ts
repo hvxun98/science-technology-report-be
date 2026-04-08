@@ -1,10 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { countryProfiles, belferWeights, aspiTMR, supplyChainRisks } from './geo.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class GeoService {
-  getProfiles() { return countryProfiles; }
-  getBelferWeights() { return belferWeights; }
-  getTMR() { return aspiTMR; }
-  getSupplyChain() { return supplyChainRisks; }
+  constructor(private prisma: PrismaService) {}
+
+  async getProfiles() {
+    return this.prisma.countryProfile.findMany();
+  }
+
+  async getBelferWeights() {
+    return this.prisma.belferWeight.findMany();
+  }
+
+  async getTMR() {
+    return this.prisma.aspiTmr.findMany();
+  }
+
+  async getSupplyChain() {
+    return this.prisma.supplyChainRisk.findMany();
+  }
 }
+

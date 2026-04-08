@@ -1,0 +1,233 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── AUTH ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("analyst")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── SIGNALS ─────────────────────────────────────────────────────────────────
+
+model TechGroup {
+  id            String   @id
+  name          String
+  icon          String
+  maturity      String
+  maturityLabel String
+  trends        Json     // String[]
+  products      Json     // String[]
+  vnRelevance   String
+  globalSignal  Int
+  vnReadiness   Int
+  signals       Json     // Signal[]
+  createdAt     DateTime @default(now())
+}
+
+model SignalAlert {
+  id       String   @id
+  strength String
+  severity String
+  title    String
+  source   String
+  time     String
+  impact   String
+  tags     Json     // String[]
+  confidence Int
+  createdAt DateTime @default(now())
+}
+
+model TickerMessage {
+  id        Int      @id @default(autoincrement())
+  message   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// ─── BRIEFS ──────────────────────────────────────────────────────────────────
+
+model DailyBrief {
+  id               String   @id
+  date             String
+  urgency          String
+  bluf             String
+  events           Json     // { title, source, time, verified, confidence, type }[]
+  strategicAnalysis String
+  vnImplications   Json     // { target, implication, urgency }[]
+  recommendations  Json     // { action, actor, timeframe, type }[]
+  aiConfidence      Int
+  sources          Json     // String[]
+  createdAt        DateTime @default(now())
+}
+
+model AiAgentActivity {
+  id          Int      @id @default(autoincrement())
+  agent       String
+  status      String
+  task        String
+  processed   Int
+  found       Int
+  lastUpdate  String
+  createdAt   DateTime @default(now())
+}
+
+// ─── POSTS ───────────────────────────────────────────────────────────────────
+
+model Post {
+  id               Int      @id @default(autoincrement())
+  source           String
+  sourceType       String
+  pubTime          String
+  sentiment        String
+  signalLevel      String
+  title            String
+  tags             Json     // String[]
+  likes            Int      @default(0)
+  comments         Int      @default(0)
+  shares           Int      @default(0)
+  content          String
+  strategicAnalysis Json    // complex nested object
+  createdAt        DateTime @default(now())
+}
+
+// ─── REPORTS ─────────────────────────────────────────────────────────────────
+
+model WeeklyReport {
+  id        String   @id
+  week      Int
+  year      Int
+  title     String
+  dateRange String
+  status    String   @default("draft")
+  summary   String
+  sections  Json     // { title, content }[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── SOURCES ─────────────────────────────────────────────────────────────────
+
+model OsintSource {
+  id          Int      @id @default(autoincrement())
+  category    String
+  name        String
+  url         String
+  region      String
+  status      String
+  lastUpdate  String
+  frequency   String
+  signals     Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model SignalTier {
+  id          Int      @id @default(autoincrement())
+  level       String   @unique
+  label       String
+  color       String
+  bgColor     String
+  borderColor String
+  sources     Json     // String[]
+  description String
+  count       Int
+  icon        String
+}
+
+model SocialFeedItem {
+  id          Int      @id @default(autoincrement())
+  platform    String
+  author      String
+  handle      String
+  time        String
+  content     String
+  signal      String
+  tags        Json     // String[]
+  likes       Int      @default(0)
+  rt          Int      @default(0)
+  translated  String?
+  createdAt   DateTime @default(now())
+}
+
+// ─── TRACKER (NQ57) ──────────────────────────────────────────────────────────
+
+model Kpi {
+  id              String   @id
+  category        String
+  label           String
+  target2030      Float
+  target2045      Float
+  current         Float
+  unit            String
+  trend           String
+  trendUp         Boolean
+  color           String
+  isRank          Boolean  @default(false)
+  subProgressList Json     // { label, current, target, unit?, isRank? }[]
+}
+
+model NqTarget {
+  id         Int      @id @default(autoincrement())
+  category   String
+  target2030 String
+  target2045 String
+  status     String
+}
+
+// ─── GEO ─────────────────────────────────────────────────────────────────────
+
+model CountryProfile {
+  id        Int      @id @default(autoincrement())
+  country   String
+  code      String   @unique
+  flag      String
+  score     Int
+  rank      Int
+  semi      Int
+  ai        Int
+  bio       Int
+  space     Int
+  quantum   Int
+  tmr       String
+  strengths Json     // String[]
+  threats   Json     // String[]
+  color     String
+  isVietnam Boolean  @default(false)
+}
+
+model BelferWeight {
+  id     Int    @id @default(autoincrement())
+  tech   String
+  weight Int
+  color  String
+  icon   String
+}
+
+model AspiTmr {
+  id               Int    @id @default(autoincrement())
+  tech             String
+  top10PaperShare  Json   // { US?, CN?, EU?, KR?, others? }
+  risk             String
+}
+
+model SupplyChainRisk {
+  id         Int    @id @default(autoincrement())
+  item       String
+  dependency String
+  risk       String
+  vnAction   String
+}

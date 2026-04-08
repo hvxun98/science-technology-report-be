@@ -1,8 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { nghiQuyet57KPIs, nghiQuyetTable } from './tracker.data';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TrackerService {
-  getKPIs() { return nghiQuyet57KPIs; }
-  getTable() { return nghiQuyetTable; }
+  constructor(private prisma: PrismaService) {}
+
+  async getKPIs() {
+    return this.prisma.kpi.findMany();
+  }
+
+  async getTable() {
+    return this.prisma.nqTarget.findMany();
+  }
 }
+
